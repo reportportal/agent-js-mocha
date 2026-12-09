@@ -14,8 +14,8 @@
  *  limitations under the License.
  */
 
-const mockedDate = '2024-09-20T14:32:35.304456Z';
-const mockedDateWithout1Millisecond = '2024-09-20T14:32:35.303456Z';
+const mockedDate = 1726842755304;
+const mockedDateWithout1Millisecond = 1726842755303;
 
 class RPClient {
   constructor(config) {

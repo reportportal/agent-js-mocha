@@ -15,7 +15,7 @@
  */
 
 const EventEmitter = require('events');
-const helpers = require('@reportportal/client-javascript/lib/helpers');
+const helpers = require('@reportportal/client-javascript/helpers');
 const { getDefaultConfig, RPClient, mockedDate } = require('./mocks');
 const ReportportalAgent = require('./../lib/mochaReporter');
 const testStatuses = require('./../lib/constants/testStatuses');
@@ -690,26 +690,36 @@ describe('test items reporting', function () {
   describe('getHookStartTime', function () {
     beforeEach(() => {
       utils.getBeforeHookStartTime.mockReset();
+      utils.getBeforeHookStartTime.mockImplementation((time) => time - 1);
       reporter = createAndPrepareReporter();
     });
 
-    it('returns hookTime for BEFORE_METHOD when parent start time missing', function () {
-      utils.getBeforeHookStartTime.mockReturnValue('beforeHookTime');
+    it('returns time 1 ms earlier than the test for BEFORE_METHOD when parent start time missing', function () {
       const test = { startTime: mockedDate };
       reporter.activeTests.set(test, { startTime: mockedDate });
 
       const result = reporter.getHookStartTime({ parent: {} }, entityType.BEFORE_METHOD, {});
 
-      expect(result).toBe('beforeHookTime');
+      expect(result).toBe(mockedDate - 1);
       expect(utils.getBeforeHookStartTime).toHaveBeenCalledWith(mockedDate);
     });
 
-    it('returns earlier parent start for BEFORE_SUITE comparison branch', function () {
-      utils.getBeforeHookStartTime.mockReturnValue('2020-05-22T15:31:00.000Z');
+    it('does not return time earlier than the parent start for BEFORE_METHOD', function () {
       const parent = {};
-      reporter.suitesInfo.set(parent, { startTime: '2020-05-22T15:30:00.000Z' });
+      reporter.suitesInfo.set(parent, { startTime: mockedDate });
+      const test = { startTime: mockedDate };
+      reporter.activeTests.set(test, { startTime: mockedDate });
+
+      const result = reporter.getHookStartTime({ parent: {} }, entityType.BEFORE_METHOD, parent);
+
+      expect(result).toBe(mockedDate);
+    });
+
+    it('returns time 1 ms earlier than the hook suite for BEFORE_SUITE', function () {
+      const parent = {};
+      reporter.suitesInfo.set(parent, { startTime: mockedDate - 100 });
       const hookParent = {};
-      reporter.suitesInfo.set(hookParent, { startTime: '2020-05-22T15:29:00.000Z' });
+      reporter.suitesInfo.set(hookParent, { startTime: mockedDate });
 
       const result = reporter.getHookStartTime(
         { parent: hookParent },
@@ -717,8 +727,29 @@ describe('test items reporting', function () {
         parent,
       );
 
-      expect(result).toBe('2020-05-22T15:30:00.000Z');
-      expect(utils.getBeforeHookStartTime).toHaveBeenCalledWith('2020-05-22T15:29:00.000Z');
+      expect(result).toBe(mockedDate - 1);
+      expect(utils.getBeforeHookStartTime).toHaveBeenCalledWith(mockedDate);
+    });
+
+    it('does not return time earlier than the parent start for BEFORE_SUITE', function () {
+      const parent = {};
+      reporter.suitesInfo.set(parent, { startTime: mockedDate });
+      const hookParent = {};
+      reporter.suitesInfo.set(hookParent, { startTime: mockedDate });
+
+      const result = reporter.getHookStartTime(
+        { parent: hookParent },
+        entityType.BEFORE_SUITE,
+        parent,
+      );
+
+      expect(result).toBe(mockedDate);
+    });
+
+    it('returns the current time for other hooks', function () {
+      const result = reporter.getHookStartTime({ parent: {} }, entityType.AFTER_METHOD, {});
+
+      expect(result).toBe(mockedDate);
     });
   });
 });
