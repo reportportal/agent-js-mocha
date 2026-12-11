@@ -12,6 +12,8 @@ It was designed to work with mocha programmatically, in order to be able to para
 npm install --save-dev @reportportal/agent-js-mocha
 ```
 
+The agent requires Node.js `^20.19.0 || >=22.12.0` (same as [Mocha 12](https://github.com/mochajs/mocha/releases)).
+
 ## Configuration
 
 Fill in the `reporterOptions` in Mocha configuration.

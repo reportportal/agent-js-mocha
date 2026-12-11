@@ -15,7 +15,7 @@
  */
 
 const EventEmitter = require('events');
-const helpers = require('@reportportal/client-javascript/lib/helpers');
+const helpers = require('@reportportal/client-javascript/helpers');
 const {
   getDefaultConfig,
   RPClient,
@@ -73,13 +73,16 @@ describe('reporting hooks', function () {
       });
       it('should start before each hook', function () {
         const spyStartTestItem = jest.spyOn(reporter.rpClient, 'startTestItem');
+        // the test starts 1 ms after the suite, so the hook fits between them
+        reporter.activeTests.clear();
+        reporter.activeTests.set({}, { startTime: mockedDate + 1 });
         const hook = {
           title: '"before each" hook: before each hook with title',
           parent: suiteFirstLevel,
         };
         const expectedHookStartObj = {
           name: 'before each hook with title',
-          startTime: mockedDateWithout1Millisecond,
+          startTime: mockedDate,
           type: 'BEFORE_METHOD',
         };
 

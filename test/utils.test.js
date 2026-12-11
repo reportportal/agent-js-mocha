@@ -19,7 +19,7 @@ const {
   getCodeRef,
   getAgentInfo,
   parseAttributes,
-  convertIsoStringToMicroseconds,
+  getBeforeHookStartTime,
 } = require('./../lib/utils');
 
 describe('utils', function () {
@@ -67,23 +67,9 @@ describe('utils', function () {
     expect(actualArray).toEqual(array);
   });
 
-  describe('convertIsoStringToMicroseconds', () => {
-    it('converts ISO string with microseconds correctly', () => {
-      const isoString = '2024-09-20T14:32:35.304456Z';
-      const expectedMicroseconds = 1726842755304456;
-      expect(convertIsoStringToMicroseconds(isoString)).toBe(expectedMicroseconds);
-    });
-
-    it('handles microseconds accurately', () => {
-      const isoString = '2021-03-15T12:00:00.000001Z';
-      const expectedMicroseconds = 1615809600000001;
-      expect(convertIsoStringToMicroseconds(isoString)).toBe(expectedMicroseconds);
-    });
-
-    it('returns correct microseconds at epoch start', () => {
-      const isoString = '1970-01-01T00:00:00.000001Z';
-      const expectedMicroseconds = 1;
-      expect(convertIsoStringToMicroseconds(isoString)).toBe(expectedMicroseconds);
+  describe('getBeforeHookStartTime', () => {
+    it('returns the time 1 ms earlier than the item start time', () => {
+      expect(getBeforeHookStartTime(1726842755304)).toBe(1726842755303);
     });
   });
 });

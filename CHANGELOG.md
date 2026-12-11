@@ -1,3 +1,11 @@
+### Changed
+- **Breaking change** Drop support of Node.js below 20.19. The version [5.1.0](https://github.com/reportportal/agent-js-mocha/releases/tag/v5.1.0) is the latest that supports it.
+- Revert time format back to milliseconds (based on [#217](https://github.com/reportportal/client-javascript/issues/217#issuecomment-2659843471)). This is also fixing the issue with agents installation on ARM processors [#212](https://github.com/reportportal/agent-js-cypress/issues/212).
+- `@reportportal/client-javascript` bumped to version `5.6.1`.
+- `mocha` bumped to version `12.0.3`.
+### Security
+- Updated versions of vulnerable packages (serialize-javascript - [CVE-2026-34043](https://www.cve.org/CVERecord?id=CVE-2026-34043), [CVE-2026-115897](https://www.cve.org/CVERecord?id=CVE-2026-115897), [GHSA-5c6j-r48x-rmvq](https://github.com/advisories/GHSA-5c6j-r48x-rmvq)).
+
 ### Added
 - Custom log level support in README for `PublicReportingAPI.log()` (see [Logs and attachments](README.md#logs-and-attachments)).
 
