@@ -15,7 +15,13 @@
  */
 
 const EventEmitter = require('events');
-const { getDefaultConfig, RPClient, mockedDate } = require('./mocks');
+const helpers = require('@reportportal/client-javascript/helpers');
+const {
+  getDefaultConfig,
+  RPClient,
+  mockedDate,
+  mockedDateWithout1Millisecond,
+} = require('./mocks');
 const ReportportalAgent = require('./../lib/mochaReporter');
 
 const createReporter = (customReporterOptions = {}) => {
@@ -48,19 +54,28 @@ describe('reporting hooks', function () {
       });
     });
 
+    beforeEach(() => {
+      jest.spyOn(helpers, 'now').mockReturnValue(mockedDate);
+    });
+
     afterEach(function () {
       reporter.hookIds.clear();
-      reporter.currentTest = null;
-      jest.clearAllMocks();
+      reporter.activeTests.clear();
+      reporter.testsInfo.clear();
+      jest.restoreAllMocks();
     });
     describe('onHookStart', function () {
       beforeEach(function () {
-        reporter.currentTest = {
-          startTime: mockedDate + 1,
+        const testInfo = {
+          startTime: mockedDate,
         };
+        reporter.activeTests.set({}, testInfo);
       });
       it('should start before each hook', function () {
         const spyStartTestItem = jest.spyOn(reporter.rpClient, 'startTestItem');
+        // the test starts 1 ms after the suite, so the hook fits between them
+        reporter.activeTests.clear();
+        reporter.activeTests.set({}, { startTime: mockedDate + 1 });
         const hook = {
           title: '"before each" hook: before each hook with title',
           parent: suiteFirstLevel,
@@ -88,7 +103,7 @@ describe('reporting hooks', function () {
         };
         const expectedHookStartObj = {
           name: 'before all hook with title',
-          startTime: mockedDate - 1,
+          startTime: mockedDateWithout1Millisecond,
           type: 'BEFORE_SUITE',
         };
 
@@ -174,7 +189,7 @@ describe('reporting hooks', function () {
           state: 'pending',
           tempId: 'tempTestId',
         };
-        reporter.currentTest = currentTest;
+        reporter.activeTests.set(currentTest, currentTest);
         const hook = {
           title: '"before each" hook: named hook',
           parent: suiteFirstLevel,
@@ -213,8 +228,9 @@ describe('reporting hooks', function () {
 
     afterEach(function () {
       reporter.hookIds.clear();
-      reporter.currentTest = null;
-      jest.clearAllMocks();
+      reporter.activeTests.clear();
+      reporter.testsInfo.clear();
+      jest.restoreAllMocks();
     });
 
     it('onHookStart: should not start hook', function () {

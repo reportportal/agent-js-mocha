@@ -15,7 +15,12 @@
  */
 
 const path = require('path');
-const { getCodeRef, getAgentInfo, parseAttributes } = require('./../lib/utils');
+const {
+  getCodeRef,
+  getAgentInfo,
+  parseAttributes,
+  getBeforeHookStartTime,
+} = require('./../lib/utils');
 
 describe('utils', function () {
   describe('getCodeRef', function () {
@@ -59,7 +64,12 @@ describe('utils', function () {
       { value: 'attributeValue2' },
     ];
     const actualArray = parseAttributes(array);
-    const expectedArray = array;
-    expect(actualArray).toEqual(expectedArray);
+    expect(actualArray).toEqual(array);
+  });
+
+  describe('getBeforeHookStartTime', () => {
+    it('returns the time 1 ms earlier than the item start time', () => {
+      expect(getBeforeHookStartTime(1726842755304)).toBe(1726842755303);
+    });
   });
 });
