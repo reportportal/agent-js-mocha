@@ -1,3 +1,5 @@
+
+## [5.2.0] - 2026-12-14
 ### Changed
 - **Breaking change** Drop support of Node.js below 20.19. The version [5.1.0](https://github.com/reportportal/agent-js-mocha/releases/tag/v5.1.0) is the latest that supports it.
 - Revert time format back to milliseconds (based on [#217](https://github.com/reportportal/client-javascript/issues/217#issuecomment-2659843471)). This is also fixing the issue with agents installation on ARM processors [#212](https://github.com/reportportal/agent-js-cypress/issues/212).
